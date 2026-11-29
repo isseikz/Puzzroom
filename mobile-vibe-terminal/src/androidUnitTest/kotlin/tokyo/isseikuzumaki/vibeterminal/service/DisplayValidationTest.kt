@@ -162,4 +162,40 @@ class DisplayValidationTest {
             "No valid secondary display when only recording display exists"
         )
     }
+
+    /**
+     * Test: Desktop Mode / Samsung DeX - the Activity's own display must be excluded.
+     *
+     * Condition: displayId = 2 with FLAG_PRESENTATION, hostDisplayId = 2
+     * Expected: isValidSecondaryDisplay() returns false
+     */
+    @Test
+    fun isValidSecondaryDisplay_hostDisplayInDesktopMode_returnsFalse() {
+        val mockDisplay = mockk<Display>()
+        every { mockDisplay.displayId } returns 2
+        every { mockDisplay.flags } returns Display.FLAG_PRESENTATION
+
+        assertFalse(
+            mockDisplay.isValidSecondaryDisplay(hostDisplayId = 2),
+            "Display hosting the Activity (Desktop Mode / DeX) should return false"
+        )
+    }
+
+    /**
+     * Test: Activity on the built-in display - external display stays valid (mirroring path).
+     *
+     * Condition: displayId = 2 with FLAG_PRESENTATION, hostDisplayId = DEFAULT_DISPLAY
+     * Expected: isValidSecondaryDisplay() returns true
+     */
+    @Test
+    fun isValidSecondaryDisplay_hostOnBuiltInDisplay_externalStillValid() {
+        val mockDisplay = mockk<Display>()
+        every { mockDisplay.displayId } returns 2
+        every { mockDisplay.flags } returns Display.FLAG_PRESENTATION
+
+        assertTrue(
+            mockDisplay.isValidSecondaryDisplay(hostDisplayId = Display.DEFAULT_DISPLAY),
+            "External display should remain valid when the Activity is on the built-in display"
+        )
+    }
 }
