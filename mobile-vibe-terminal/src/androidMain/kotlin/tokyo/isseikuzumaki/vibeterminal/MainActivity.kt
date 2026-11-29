@@ -3,6 +3,7 @@ package tokyo.isseikuzumaki.vibeterminal
 import android.content.Context
 import android.content.res.Configuration
 import android.hardware.display.DisplayManager
+import android.os.Build
 import android.os.Bundle
 import android.view.Display
 import android.view.KeyEvent
@@ -144,9 +145,24 @@ class MainActivity : ComponentActivity() {
         activityScope.cancel()
     }
 
+    /**
+     * The display this Activity is currently shown on.
+     * In Desktop Mode / Samsung DeX this is the external display, not DEFAULT_DISPLAY.
+     */
+    private fun hostDisplayId(): Int {
+        val hostDisplay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            display
+        } else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay
+        }
+        return hostDisplay?.displayId ?: Display.DEFAULT_DISPLAY
+    }
+
     private fun updateConnectionState() {
-        val hasValidSecondary = displayManager.displays.any { it.isValidSecondaryDisplay() }
-        Logger.d("updateConnectionState: hasValidSecondary=$hasValidSecondary")
+        val hostId = hostDisplayId()
+        val hasValidSecondary = displayManager.displays.any { it.isValidSecondaryDisplay(hostId) }
+        Logger.d("updateConnectionState: hostDisplayId=$hostId, hasValidSecondary=$hasValidSecondary")
         TerminalDisplayManager.setDisplayConnected(hasValidSecondary)
 
         if (!hasValidSecondary) {
@@ -168,7 +184,8 @@ class MainActivity : ComponentActivity() {
         val displays = displayManager.displays
         Logger.d("Found ${displays.size} displays")
 
-        val secondaryDisplay = displays.firstOrNull { it.isValidSecondaryDisplay() }
+        val hostId = hostDisplayId()
+        val secondaryDisplay = displays.firstOrNull { it.isValidSecondaryDisplay(hostId) }
 
         if (secondaryDisplay != null) {
             Logger.d("Found valid secondary display: ${secondaryDisplay.displayId}, flags=${secondaryDisplay.flags}")
@@ -249,6 +266,12 @@ class MainActivity : ComponentActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         updateHardwareKeyboardState(newConfig)
+
+        // Moving the window between displays (Desktop Mode / DeX) arrives here as a
+        // configuration change because configChanges is declared in the manifest.
+        if (isResumed) {
+            updateConnectionState()
+        }
     }
 
     private fun updateHardwareKeyboardState(config: Configuration) {
