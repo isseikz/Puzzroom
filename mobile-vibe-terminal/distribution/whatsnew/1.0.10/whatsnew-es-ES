@@ -1,0 +1,5 @@
+🚀 ¡Compatibilidad con Samsung DeX y el modo escritorio!
+Correcciones y mejoras:
+ * El terminal, la entrada y las macros ahora aparecen juntos en una sola ventana en Samsung DeX / modo escritorio de Android.
+ * Se corrigió que el terminal no se mostrara al abrir la app en un monitor externo en modo escritorio.
+ * La duplicación en una pantalla externa (terminal en el monitor, entrada en el teléfono) funciona como antes.

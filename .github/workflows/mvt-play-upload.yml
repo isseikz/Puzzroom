@@ -37,6 +37,39 @@ jobs:
         echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
         echo "Building version: $VERSION_NAME"
 
+    - name: Locate release notes
+      id: whatsnew
+      run: |
+        # Release notes live in a per-version directory so stale notes are never re-sent.
+        # Files: mobile-vibe-terminal/distribution/whatsnew/<versionName>/whatsnew-<locale>
+        DIR="mobile-vibe-terminal/distribution/whatsnew/${{ steps.version.outputs.version_name }}"
+        if ls "$DIR"/whatsnew-* > /dev/null 2>&1; then
+          echo "dir=$DIR" >> $GITHUB_OUTPUT
+          echo "Using release notes from $DIR:"
+          ls "$DIR"
+        else
+          echo "dir=" >> $GITHUB_OUTPUT
+          echo "::warning::No release notes found in $DIR. Uploading without release notes."
+        fi
+
+    - name: Validate release notes length
+      if: steps.whatsnew.outputs.dir != ''
+      shell: python
+      env:
+        WHATSNEW_DIR: ${{ steps.whatsnew.outputs.dir }}
+      run: |
+        # Google Play limits release notes to 500 characters per language
+        import os, pathlib, sys
+        too_long = []
+        for f in sorted(pathlib.Path(os.environ["WHATSNEW_DIR"]).glob("whatsnew-*")):
+            n = len(f.read_text(encoding="utf-8").rstrip())
+            print(f"{f.name}: {n} chars")
+            if n > 500:
+                too_long.append(f.name)
+        if too_long:
+            print(f"::error::Release notes exceed 500 characters: {', '.join(too_long)}")
+            sys.exit(1)
+
     - name: Decode release keystore
       run: |
         echo "${{ secrets.RELEASE_KEYSTORE }}" | base64 -d > release.keystore
@@ -85,6 +118,7 @@ jobs:
         track: internal
         status: completed
         releaseName: ${{ steps.version.outputs.version_name }}
+        whatsNewDirectory: ${{ steps.whatsnew.outputs.dir }}
 
     - name: Output summary
       run: |
@@ -95,5 +129,6 @@ jobs:
         echo "| Version | ${{ steps.version.outputs.version_name }} |" >> $GITHUB_STEP_SUMMARY
         echo "| Package | tokyo.isseikuzumaki.vibeterminal |" >> $GITHUB_STEP_SUMMARY
         echo "| Track | internal |" >> $GITHUB_STEP_SUMMARY
+        echo "| Release notes | ${{ steps.whatsnew.outputs.dir || 'none' }} |" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "AAB has been uploaded to Google Play Console (Internal Testing track)." >> $GITHUB_STEP_SUMMARY
