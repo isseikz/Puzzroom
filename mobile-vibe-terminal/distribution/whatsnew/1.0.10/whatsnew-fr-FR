@@ -1,0 +1,5 @@
+🚀 Prise en charge de Samsung DeX et du mode bureau !
+Corrections et améliorations :
+ * Le terminal, la saisie et les macros s'affichent désormais ensemble dans une seule fenêtre sous Samsung DeX / mode bureau Android.
+ * Correction du terminal qui ne s'affichait pas en ouvrant l'app sur un écran externe en mode bureau.
+ * La duplication sur un écran externe (terminal sur l'écran, saisie sur le téléphone) fonctionne comme avant.

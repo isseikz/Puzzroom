@@ -138,6 +138,7 @@ jobs:
         echo "| Tag | vt-v${{ steps.calc_version.outputs.new_version_name }} |" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "### Next Steps" >> $GITHUB_STEP_SUMMARY
-        echo "1. Navigate to [Releases](/${{ github.repository }}/releases)" >> $GITHUB_STEP_SUMMARY
-        echo "2. Create a new release from tag \`vt-v${{ steps.calc_version.outputs.new_version_name }}\`" >> $GITHUB_STEP_SUMMARY
-        echo "3. Mark as pre-release to trigger Google Play upload" >> $GITHUB_STEP_SUMMARY
+        echo "1. Make sure release notes exist in \`mobile-vibe-terminal/distribution/whatsnew/${{ steps.calc_version.outputs.new_version_name }}/whatsnew-<locale>\` (included in the tagged commit)" >> $GITHUB_STEP_SUMMARY
+        echo "2. Navigate to [Releases](/${{ github.repository }}/releases)" >> $GITHUB_STEP_SUMMARY
+        echo "3. Create a new release from tag \`vt-v${{ steps.calc_version.outputs.new_version_name }}\`" >> $GITHUB_STEP_SUMMARY
+        echo "4. Mark as pre-release to trigger Google Play upload" >> $GITHUB_STEP_SUMMARY

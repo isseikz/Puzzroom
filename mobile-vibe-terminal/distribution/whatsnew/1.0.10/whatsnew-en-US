@@ -1,0 +1,5 @@
+🚀 Samsung DeX & Desktop Mode support!
+Fixes & improvements:
+ * Terminal, input and macros now appear together in one window in Samsung DeX / Android Desktop Mode.
+ * Fixed the terminal not showing when the app was opened on an external monitor in desktop mode.
+ * Mirroring to an external display (terminal on the monitor, input on the phone) works as before.
